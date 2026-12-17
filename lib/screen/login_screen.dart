@@ -3,6 +3,7 @@ import 'package:bullionprod/main.dart';
 import 'package:bullionprod/model/CusomerSignupModel.dart';
 import 'package:bullionprod/model/CustomerLoginModel.dart';
 import 'package:bullionprod/screen/ChngePasswd.dart';
+import 'package:bullionprod/screen/CustomerSellScreen.dart';
 import 'package:bullionprod/screen/bottombar.dart';
 
 import 'package:bullionprod/screen/home1.dart';
@@ -331,7 +332,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const SelectedProduct()),
+                              MaterialPageRoute(builder: (_) => const Customersellscreen()),
                             );
                           },
                           style: ElevatedButton.styleFrom(

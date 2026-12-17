@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bullionprod/environment.dart';
@@ -6,6 +7,7 @@ import 'package:bullionprod/screen/bottombar.dart';
 import 'package:bullionprod/service/APIServices.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Commodityrate extends StatefulWidget {
 
@@ -21,29 +23,54 @@ class _CommodityrateState extends State<Commodityrate> {
   double gold22k = 0;
   double gold18k = 0;
   double silverrate = 0;
+  double _previousGold24k = 0;
+  double _previousSilverRate = 0;
+  Timer? _timer;
+
+  Color _getRateTrendColor(double currentRate, double previousRate) {
+    if (previousRate <= 0) return const Color(0xFFD39743);
+    if (currentRate < previousRate) return Colors.red;
+    if (currentRate > previousRate) return Colors.green;
+    return const Color(0xFFD39743);
+  }
+
   @override
   void initState() {
     super.initState();
-       getCommodityRate();
+    _timer = Timer.periodic(Duration(seconds: 3), (timer) {
+      getCommodityRate();
+    });
+
   }
 
   Future<void> getCommodityRate() async {
     String url = AppConfig.GET_COMMODITY_RATE;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final previousGoldRate = prefs.getDouble('last_gold_24k_rate') ?? 0.0;
+      final previousSilverRate = prefs.getDouble('last_silver_rate') ?? 0.0;
 
-    ApiService _apiService = ApiService();
-    CommodityRateModel? commodityRateModel = await _apiService.getCommodityRate();
-      // completer.complete(response);
+      ApiService _apiService = ApiService();
+      CommodityRateModel? commodityRateModel = await _apiService.getCommodityRate();
 
+      final newGold24k = commodityRateModel?.goldsell ?? 0.0;
+      final newGold22k = newGold24k * 22 / 24;
+      final newGold18k = newGold24k * 18 / 24;
+      final newSilverRate = commodityRateModel?.silversell ?? 0.0;
 
+      if (!mounted) return;
 
       setState(() {
-          gold24k = commodityRateModel?.goldsell?? 0.0;
-          gold22k = gold24k*22/24;
-          gold18k = gold24k*18/24;
-          silverrate = commodityRateModel?.silversell?? 0.0;
-        });
+       _previousGold24k = previousGoldRate;
+       _previousSilverRate = previousSilverRate;
+       gold24k = newGold24k;
+       gold22k = newGold22k;
+       gold18k = newGold18k;
+       silverrate = newSilverRate;
+      });
 
+      await prefs.setDouble('last_gold_24k_rate', newGold24k);
+      await prefs.setDouble('last_silver_rate', newSilverRate);
     } catch (e) {
       print('Exception occurred: $e');
     }
@@ -138,14 +165,30 @@ class _CommodityrateState extends State<Commodityrate> {
               ),
             ),
             const SizedBox(height: 18),
-            _GoldRateTile(label: '24K Gold Rate', value: '${gold24k.toStringAsFixed(2)}'),
+            _GoldRateTile(
+              label: '24K Gold Rate',
+              value: '${gold24k.toStringAsFixed(2)}',
+              valueColor: _getRateTrendColor(gold24k, _previousGold24k),
+            ),
             const Divider(height: 1),
-            _GoldRateTile(label: '22K Gold Rate', value: '${gold22k.toStringAsFixed(2)}'),
+            _GoldRateTile(
+              label: '22K Gold Rate',
+              value: '${gold22k.toStringAsFixed(2)}',
+              valueColor: _getRateTrendColor(gold22k, gold24k * 22 / 24),
+            ),
             const Divider(height: 1),
-            _GoldRateTile(label: '18K Gold Rate', value: '${gold18k.toStringAsFixed(2)}'),
+            _GoldRateTile(
+              label: '18K Gold Rate',
+              value: '${gold18k.toStringAsFixed(2)}',
+              valueColor: _getRateTrendColor(gold18k, gold24k * 18 / 24),
+            ),
             const SizedBox(height: 18),
             const Divider(height: 1),
-            _GoldRateTile(label: 'Silver Per Kg', value: '${silverrate.toStringAsFixed(2)}'),
+            _GoldRateTile(
+              label: 'Silver Per Kg',
+              value: '${silverrate.toStringAsFixed(2)}',
+              valueColor: _getRateTrendColor(silverrate, _previousSilverRate),
+            ),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(16),
@@ -178,10 +221,15 @@ class _CommodityrateState extends State<Commodityrate> {
 }
 
 class _GoldRateTile extends StatelessWidget {
-  const _GoldRateTile({required this.label, required this.value});
+  const _GoldRateTile({
+    required this.label,
+    required this.value,
+    this.valueColor = const Color(0xFFD39743),
+  });
 
   final String label;
   final String value;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -199,8 +247,8 @@ class _GoldRateTile extends StatelessWidget {
         ),
         trailing: Text(
           value,
-          style: const TextStyle(
-            color: Color(0xFFD39743),
+          style: TextStyle(
+            color: valueColor,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),

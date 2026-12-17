@@ -9,6 +9,7 @@ import 'package:bullionprod/model/CustChngePasswdMdl.dart';
 import 'package:bullionprod/model/CustomerLoginModel.dart';
 import 'package:bullionprod/model/ProductModel.dart';
 import 'package:bullionprod/model/ProductSearchCriteria.dart';
+import 'package:bullionprod/model/SellModel.dart';
 import 'package:bullionprod/model/SubCategoryModel.dart';
 import 'package:bullionprod/model/customer_purchase_model.dart';
 import 'package:bullionprod/service/ApiClient.dart';
@@ -22,9 +23,13 @@ class ApiService {
   List<CategoryModel>? _cachedCategories;
   List<ProductModel>? _cachedProduct;
 
-  Future<List<ProductModel>> getAllProductCached({bool forceRefresh = true}) async {
+  Future<List<ProductModel>> getAllProductCached({
+    bool forceRefresh = true,
+  }) async {
     if (!forceRefresh && _cachedProduct != null && _cachedProduct!.isNotEmpty) {
-      logger.d('ProductService: returning cached products (${_cachedProduct!.length})');
+      logger.d(
+        'ProductService: returning cached products (${_cachedProduct!.length})',
+      );
       return _cachedProduct!;
     }
 
@@ -39,14 +44,20 @@ class ApiService {
     bool forceRefresh = true,
     required int? commodityId,
   }) async {
-    if (!forceRefresh && _cachedCategories != null && _cachedCategories!.isNotEmpty) {
-      logger.d('ProductService: returning cached categories (${_cachedCategories!.length})');
+    if (!forceRefresh &&
+        _cachedCategories != null &&
+        _cachedCategories!.isNotEmpty) {
+      logger.d(
+        'ProductService: returning cached categories (${_cachedCategories!.length})',
+      );
       return _cachedCategories!;
     }
 
     final fetched = await getAllCategory(commodityId);
     _cachedCategories = fetched;
-    logger.d('ProductService: cached ${_cachedCategories?.length ?? 0} categories');
+    logger.d(
+      'ProductService: cached ${_cachedCategories?.length ?? 0} categories',
+    );
     return fetched;
   }
 
@@ -55,7 +66,10 @@ class ApiService {
       List<ProductModel> allProductss = [];
       String url = AppConfig.GET_PRODUCTS_DIO;
 
-      final response = await _client.getWithRetry(url, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.getWithRetry(
+        url,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
@@ -72,11 +86,15 @@ class ApiService {
   Future<List<CategoryModel>> getAllCategory(int? commodityId) async {
     List<CategoryModel> allCategories = [];
     try {
-     // final fullUrl = '${AppConfig.baseUrl}${AppConfig.GET_CATEGORY_DIO}';
+      // final fullUrl = '${AppConfig.baseUrl}${AppConfig.GET_CATEGORY_DIO}';
       String url = AppConfig.GET_CATEGORY_DIO;
       logger.d('Fetching categories from URL: $url');
       String body = jsonEncode(commodityId);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
@@ -98,13 +116,19 @@ class ApiService {
       String url = AppConfig.SEARCH_PRODUCT_DIO;
       logger.d('Fetching loadProdBySearchCriteria from URL: $url');
       String body = jsonEncode(productsearchcriteria);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
         return data.map((json) => ProductModel.fromJson(json)).toList();
       } else {
-        throw Exception('Failed to loadProdBySearchCriteria: ${response.statusCode}');
+        throw Exception(
+          'Failed to loadProdBySearchCriteria: ${response.statusCode}',
+        );
       }
     } on DioException catch (e) {
       print(e.stackTrace);
@@ -120,7 +144,11 @@ class ApiService {
       String url = AppConfig.GET_SUBCATEGORY_DIO;
       logger.d('Fetching loadSubCategories from URL: $url');
       String body = jsonEncode(categoryId);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
@@ -136,17 +164,22 @@ class ApiService {
 
   Future<List<ProductModel>> getAllProductsBySubCatId(int subcatId) async {
     try {
-
       String url = AppConfig.GET_PRODUCT_DIO;
 
       String body = jsonEncode(subcatId);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
         return data.map((json) => ProductModel.fromJson(json)).toList();
       } else {
-        throw Exception('Failed to getAllProductsBySubCatId: ${response.statusCode}');
+        throw Exception(
+          'Failed to getAllProductsBySubCatId: ${response.statusCode}',
+        );
       }
     } on DioException catch (e) {
       print(e.stackTrace);
@@ -160,7 +193,11 @@ class ApiService {
     final url = AppConfig.CUSTOMER_LOGIN_DIO;
     try {
       String body = jsonEncode(loginModel);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         // Try to parse integer from body or from a JSON field named 'customerId' or 'id'
@@ -182,7 +219,11 @@ class ApiService {
     final url = AppConfig.CUSTOMER_SIGNUP_DIO;
     try {
       String body = jsonEncode(loginModel);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         // Try to parse integer from body or from a JSON field named 'customerId' or 'id'
@@ -201,7 +242,10 @@ class ApiService {
   Future<CommodityRateModel?> getCommodityRate() async {
     String url = AppConfig.GET_COMMODITY_RATE_DIO;
     try {
-      final response = await _client.getWithRetry(url, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.getWithRetry(
+        url,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         final raw = response.data;
@@ -215,7 +259,9 @@ class ApiService {
         }
 
         if (raw is List && raw.isNotEmpty && raw.first is Map) {
-          return CommodityRateModel.fromJson(Map<String, dynamic>.from(raw.first));
+          return CommodityRateModel.fromJson(
+            Map<String, dynamic>.from(raw.first),
+          );
         }
 
         return null;
@@ -227,13 +273,19 @@ class ApiService {
     return null;
   }
 
-  Future<bool?> custChangePassword(CustomerChangePasswordModel loginModel) async {
+  Future<bool?> custChangePassword(
+    CustomerChangePasswordModel loginModel,
+  ) async {
     bool? changes = false;
 
     final url = AppConfig.CUSTOMER_CHANGE_PASSWORD_DIO;
     try {
       String body = jsonEncode(loginModel);
-      final response = await _client.postWithRetry(url, data: body, receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.postWithRetry(
+        url,
+        data: body,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         // Try to parse boolean from body or from a JSON field named 'changes'
@@ -251,11 +303,13 @@ class ApiService {
 
   Future<List<Bannerout>> getAllBanners() async {
     try {
-
       String url = AppConfig.GET_BANNER_IMAGES;
 
       // String body = jsonEncode(subcatId);
-      final response = await _client.getWithRetry(url,  receiveTimeout: const Duration(seconds: 60));
+      final response = await _client.getWithRetry(
+        url,
+        receiveTimeout: const Duration(seconds: 60),
+      );
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
@@ -263,6 +317,56 @@ class ApiService {
       } else {
         throw Exception('Failed to getAllBanners: ${response.statusCode}');
       }
+    } on DioException catch (e) {
+      print(e.stackTrace);
+      throw Exception('Network error: ${e.message}');
+    }
+  }
+
+  Future<List<Sellmodel>> getAllSaleCustomer(int customerId) async {
+    try {
+      final String url = AppConfig.GET_CUSTOMER_SELL_DIO;
+      final body = jsonEncode(customerId);
+
+      try {
+        final response = await _client.postWithRetry(
+          url,
+          data: body,
+          receiveTimeout: const Duration(seconds: 60),
+        );
+
+        if (response.statusCode == 200) {
+          final dynamic rawData = response.data;
+          final List<dynamic> data = rawData is List ? rawData : const [];
+          return data
+              .map(
+                (json) => Sellmodel.fromJson(Map<String, dynamic>.from(json)),
+              )
+              .toList();
+        }
+      } on DioException catch (e) {
+        if (e.response?.statusCode != null &&
+            e.response!.statusCode! >= 400 &&
+            e.response!.statusCode! < 500) {
+          final fallbackResponse = await _client.getWithRetry(
+            url,
+            queryParameters: {'customerId': customerId},
+            receiveTimeout: const Duration(seconds: 60),
+          );
+          if (fallbackResponse.statusCode == 200) {
+            final dynamic rawData = fallbackResponse.data;
+            final List<dynamic> data = rawData is List ? rawData : const [];
+            return data
+                .map(
+                  (json) => Sellmodel.fromJson(Map<String, dynamic>.from(json)),
+                )
+                .toList();
+          }
+        }
+        rethrow;
+      }
+
+      throw Exception('Failed to getAllSaleCustomer: customerId=$customerId');
     } on DioException catch (e) {
       print(e.stackTrace);
       throw Exception('Network error: ${e.message}');
