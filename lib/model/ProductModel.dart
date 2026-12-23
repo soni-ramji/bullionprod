@@ -19,6 +19,7 @@ class ProductModel {
   List<String> imagepath;
   String searchtext;
   double productprice;
+  // bool ismobile=false;
 
   ProductModel({
     required this.id,
@@ -39,6 +40,7 @@ class ProductModel {
     required this.imagepath,
     required this.searchtext,
     required this.productprice,
+    // required this.ismobile
   });
 
   Map<String, dynamic> toJson() {
@@ -61,6 +63,7 @@ class ProductModel {
       'imagepath': imagepath,
       'searchtext': searchtext,
       'productprice': productprice,
+      // 'ismobile':ismobile
     };
   }
 
@@ -85,6 +88,8 @@ class ProductModel {
       searchtext: (json['searchtext']?.toString() ?? ''),
       productprice: BullionUtil.readDouble(json, 'productprice'),
       subcatid: BullionUtil.readInt(json, 'subcatid'),
+      // ismobile: BullionUtil.readBool(json, 'ismobile'),
+
     );
   }
 }

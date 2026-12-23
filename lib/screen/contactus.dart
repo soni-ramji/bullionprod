@@ -1,7 +1,8 @@
 import 'package:bullionprod/screen/bottombar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// A focused support screen that can be opened from any part of the app.
 class ContactUs extends StatelessWidget {
@@ -14,6 +15,17 @@ class ContactUs extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Support number copied to clipboard')),
     );
+  }
+
+  Future<void> _openGoogleMaps(BuildContext context) async {
+    final uri = Uri.parse('https://maps.app.goo.gl/ZxjdrU3ujYD5ekNU7');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open Google Maps')),
+        );
+      }
+    }
   }
 
   @override
@@ -54,7 +66,7 @@ class ContactUs extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      bottomNavigationBar: const Bottombar(selectedIndex: 4),
+      bottomNavigationBar: const Bottombar(selectedIndex: 3),
       body: SafeArea(
         child: Stack(
           children: [
@@ -144,11 +156,12 @@ class ContactUs extends StatelessWidget {
                             _ContactActionCard(
                               isPrimary: true,
                               icon: Icons.location_on_outlined,
+                              iconAsset: 'assets/google_maps.svg',
                               overline: 'Visit US',
                               title:
                                   'THE TD Complex, Kot Bazar, Rath, Hamirpur, UP 210431',
-                              actionLabel: '',
-                              onTap: () => {},
+                              actionLabel: 'Open in Google Maps',
+                              onTap: () => _openGoogleMaps(context),
                             ),
                             const SizedBox(height: 38),
                             const Divider(color: Color(0xFFDCD5C7)),
@@ -177,6 +190,7 @@ class _ContactActionCard extends StatelessWidget {
     required this.actionLabel,
     required this.onTap,
     this.isPrimary = false,
+    this.iconAsset,
   });
 
   final IconData icon;
@@ -185,6 +199,7 @@ class _ContactActionCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onTap;
   final bool isPrimary;
+  final String? iconAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -200,26 +215,48 @@ class _ContactActionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color:
-                  isPrimary ? const Color(0xFF163F4A) : const Color(0xFFE0D9CB),
+              color: isPrimary
+                  ? const Color(0xFF163F4A)
+                  : const Color(0xFFE0D9CB),
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
-                  color: isPrimary
-                      ? const Color(0xFFF1C56D)
-                      : const Color(0xFFFFE6B6),
-                  shape: BoxShape.circle,
+                  gradient: isPrimary
+                      ? const LinearGradient(
+                          colors: [Color(0xFFFFD982), Color(0xFFF1C56D)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        )
+                      : null,
+                  color: isPrimary ? null : const Color(0xFFFFE6B6),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1A102D38),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: const Color(0xFF173E49)),
+                child: iconAsset != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: SvgPicture.asset(
+                          iconAsset!,
+                          fit: BoxFit.contain,
+                        ),
+                      )
+                    : Icon(icon, color: const Color(0xFF173E49)),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -238,9 +275,12 @@ class _ContactActionCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: foreground,
-                        fontSize: 19,
+                        fontSize: 17,
+                        height: 1.25,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -252,10 +292,24 @@ class _ContactActionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Icon(Icons.arrow_outward_rounded,
-              //     color: isPrimary
-              //         ? const Color(0xFFF1C56D)
-              //         : const Color(0xFFD39743)),
+              const SizedBox(width: 12),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: isPrimary
+                      ? const Color(0x26FFFFFF)
+                      : const Color(0xFFF5EFE4),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 19,
+                  color: isPrimary
+                      ? const Color(0xFFF1C56D)
+                      : const Color(0xFFD39743),
+                ),
+              ),
             ],
           ),
         ),
@@ -305,25 +359,31 @@ class _SupportPromise extends StatelessWidget {
       runSpacing: 20,
       children: [
         _Promise(
-            number: '01',
-            title: 'Personal assistance',
-            text: 'Speak directly with our jewellery team.'),
+          number: '01',
+          title: 'Personal assistance',
+          text: 'Speak directly with our jewellery team.',
+        ),
         _Promise(
-            number: '02',
-            title: 'Order & product help',
-            text: 'Clear answers for every purchase.'),
+          number: '02',
+          title: 'Order & product help',
+          text: 'Clear answers for every purchase.',
+        ),
         _Promise(
-            number: '03',
-            title: 'A trusted jeweller',
-            text: 'Thoughtful service from TD Jewellery.'),
+          number: '03',
+          title: 'A trusted jeweller',
+          text: 'Thoughtful service from TD Jewellery.',
+        ),
       ],
     );
   }
 }
 
 class _Promise extends StatelessWidget {
-  const _Promise(
-      {required this.number, required this.title, required this.text});
+  const _Promise({
+    required this.number,
+    required this.title,
+    required this.text,
+  });
 
   final String number;
   final String title;
@@ -336,23 +396,31 @@ class _Promise extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(number,
-              style: const TextStyle(
-                  color: Color(0xFFD39743),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800)),
+          Text(
+            number,
+            style: const TextStyle(
+              color: Color(0xFFD39743),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: RichText(
               text: TextSpan(
                 style: const TextStyle(
-                    color: Color(0xFF63747B), fontSize: 12, height: 1.5),
+                  color: Color(0xFF63747B),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
                 children: [
                   TextSpan(
-                      text: '$title\n',
-                      style: const TextStyle(
-                          color: Color(0xFF102D38),
-                          fontWeight: FontWeight.w700)),
+                    text: '$title\n',
+                    style: const TextStyle(
+                      color: Color(0xFF102D38),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   TextSpan(text: text),
                 ],
               ),

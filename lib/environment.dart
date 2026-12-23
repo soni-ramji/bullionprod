@@ -5,9 +5,9 @@
 // ignore_for_file: non_constant_identifier_names
 
 class AppConfig {
-  static const String env = String.fromEnvironment('ENV', defaultValue: 'prod');
+  static const String env = String.fromEnvironment('ENV', defaultValue: 'dev');
 
-  static const String _devBase = 'http://localhost:8090/bullionadmin';
+  static const String _devBase = 'http://66.116.246.40:8070/bullionadmin';
   static const String _prodBase = 'http://66.116.246.40:8080/bullionadmin';
 
   static String get _overrideBaseUrl =>

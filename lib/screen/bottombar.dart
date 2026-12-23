@@ -2,7 +2,6 @@ import 'package:bullionprod/app_shopping_state.dart';
 import 'package:bullionprod/screen/RateCalculator.dart';
 import 'package:bullionprod/screen/commodityrate.dart';
 import 'package:bullionprod/screen/contactus.dart';
-import 'package:bullionprod/screen/home.dart';
 import 'package:bullionprod/screen/home1.dart';
 import 'package:bullionprod/screen/login_screen.dart';
 import 'package:bullionprod/screen/thankyou.dart';
@@ -83,11 +82,15 @@ class _BottombarState extends State<Bottombar> {
                         : ListView.separated(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             itemCount: items.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
                             itemBuilder: (context, index) {
                               final item = items[index];
                               final price =
-                                  double.tryParse(item.productprice.toString()) ?? 0;
+                                  double.tryParse(
+                                    item.productprice.toString(),
+                                  ) ??
+                                  0;
                               return ListTile(
                                 title: Text(item.prodname.toString()),
                                 subtitle: Text('₹ ${price.toStringAsFixed(2)}'),
@@ -113,17 +116,21 @@ class _BottombarState extends State<Bottombar> {
                         onPressed: items.isEmpty
                             ? null
                             : () {
-                          _shoppingState.clearCart();
+                                _shoppingState.clearCart();
                                 Navigator.of(context).pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Cart submitted successfully.'),
+                                    content: Text(
+                                      'Cart submitted successfully.',
+                                    ),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (context) => const ThankYou()),
+                                  MaterialPageRoute(
+                                    builder: (context) => const ThankYou(),
+                                  ),
                                 );
                               },
                         style: ElevatedButton.styleFrom(
@@ -201,7 +208,7 @@ class _BottombarState extends State<Bottombar> {
 
   Widget _buildBottomNavBar() {
     const selectedColor = Color(0xFFD4AF37);
-    const unselectedColor = Color(0xFF9E9E9E);
+    const unselectedColor = Colors.white;
 
     return Container(
       decoration: BoxDecoration(
@@ -215,13 +222,26 @@ class _BottombarState extends State<Bottombar> {
         currentIndex: _selectedNavIndex.clamp(0, 5),
         selectedItemColor: selectedColor,
         unselectedItemColor: unselectedColor,
-        selectedIconTheme: const IconThemeData(color: selectedColor, size: 22),
-        unselectedIconTheme: const IconThemeData(color: unselectedColor, size: 22),
-        selectedLabelStyle: const TextStyle(fontSize: 9, color: selectedColor),
-        unselectedLabelStyle: const TextStyle(fontSize: 9, color: unselectedColor),
-        iconSize: 22,
-        selectedFontSize: 9,
-        unselectedFontSize: 9,
+        selectedIconTheme: const IconThemeData(color: selectedColor, size: 24),
+        unselectedIconTheme: const IconThemeData(
+          color: unselectedColor,
+          size: 24,
+        ),
+        selectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          color: selectedColor,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          color: unselectedColor,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.2,
+        ),
+        iconSize: 24,
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
         enableFeedback: false,
         showSelectedLabels: true,
         showUnselectedLabels: true,
@@ -238,7 +258,8 @@ class _BottombarState extends State<Bottombar> {
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (context) => const HomeScreen1()),
-                  (Route<dynamic> route) => false, // This false predicate clears the entire stack
+              (Route<dynamic> route) =>
+                  false, // This false predicate clears the entire stack
             );
           } else if (index == 1) {
             Navigator.push(
@@ -247,27 +268,23 @@ class _BottombarState extends State<Bottombar> {
             );
           } else if (index == 2) {
             _openCartList();
-          // } else if (index == 3) {
+            // } else if (index == 3) {
           } else if (index == 3) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const ContactUs()),
             );
-          }
-          else if (index == 4) {
+          } else if (index == 4) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const Ratecalculator()),
             );
-          }
-          else if (index == 5) {
+          } else if (index == 5) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const LoginScreen()),
             );
           }
-
-
         },
         items: [
           BottomNavigationBarItem(
@@ -305,8 +322,8 @@ class _BottombarState extends State<Bottombar> {
             activeIcon: const Icon(Icons.account_circle),
             label: 'ACCOUNT',
           ),
-
-        ],      ),
+        ],
+      ),
     );
   }
 
@@ -320,20 +337,27 @@ class _BottombarState extends State<Bottombar> {
           _buildBottomNavBar(),
 
           Padding(
-            padding: const EdgeInsets.only(bottom: 4, top: 0, right: 8),
+            padding: const EdgeInsets.only(bottom: 6, top: 2),
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: Alignment.center,
               child: Text(
                 'THE TD Software : +91 8800634100',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 9,
-                  color: Color(0xFFD4AF37),
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
+                  fontSize: 12,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.4,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black54,
+                      offset: Offset(0, 1),
+                      blurRadius: 1,
+                    ),
+                  ],
                 ),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.center,
               ),
             ),
           ),
@@ -341,6 +365,4 @@ class _BottombarState extends State<Bottombar> {
       ),
     );
   }
-
-
 }

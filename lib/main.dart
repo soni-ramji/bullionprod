@@ -9,20 +9,17 @@ import 'package:bullionprod/screen/home1.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-
-
+import 'package:bullionprod/service/NetworkActivityTracker.dart';
+import 'package:bullionprod/widget/server_loading_overlay.dart';
 
 late SharedPreferences prefs;
 
 Future<void> main() async {
-
-
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   //FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   prefs = await SharedPreferences.getInstance();
   runApp(const MyApp());
 }
-
 
 // class MyHttpOverrides extends HttpOverrides {
 //   @override
@@ -32,7 +29,6 @@ Future<void> main() async {
 //   }
 // }
 class MyApp extends StatelessWidget {
-
   const MyApp({super.key});
 
   // This widget is the root of your application.
@@ -41,9 +37,27 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: const HomeScreen1(),
-
+      builder: (context, child) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (child != null) child,
+            ValueListenableBuilder<int>(
+              valueListenable: NetworkActivityTracker.activeRequestCount,
+              builder: (context, activeRequestCount, _) {
+                if (activeRequestCount == 0) {
+                  return const SizedBox.shrink();
+                }
+                return const Positioned.fill(
+                  child: ServerLoadingOverlay(
+                    message: 'Waiting for server response...',
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
-
-

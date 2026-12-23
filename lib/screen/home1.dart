@@ -13,6 +13,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bullionprod/widget/circular_network_image.dart';
+import 'package:bullionprod/widget/server_loading_overlay.dart';
 import 'package:bullionprod/app_shopping_state.dart';
 import 'package:bullionprod/app_scaffold_messenger.dart';
 import 'package:bullionprod/environment.dart';
@@ -227,23 +228,7 @@ class _HomeScreen1State extends State<HomeScreen1> {
               children: [
                 content,
                 if (isLoading)
-                  Positioned.fill(
-                    child: Container(
-                      color: Colors.black.withOpacity(0.12),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Color(0xFF5C4300),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const Positioned.fill(child: ServerLoadingOverlay()),
               ],
             ),
           ),

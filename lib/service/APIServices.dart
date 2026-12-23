@@ -23,6 +23,13 @@ class ApiService {
   List<CategoryModel>? _cachedCategories;
   List<ProductModel>? _cachedProduct;
 
+  // List<ProductModel> _mobileProductsFromJson(List<dynamic> data) {
+  //   return data
+  //       .map((json) => ProductModel.fromJson(json))
+  //       .where((product) => product.ismobile)
+  //       .toList();
+  // }
+
   Future<List<ProductModel>> getAllProductCached({
     bool forceRefresh = true,
   }) async {
@@ -73,7 +80,12 @@ class ApiService {
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
-        return data.map((json) => ProductModel.fromJson(json)).toList();
+          return data
+              .map((json) => ProductModel.fromJson(json))
+
+              .toList();
+
+        // return _mobileProductsFromJson(data);
       } else {
         throw Exception('Failed to getCustomerId: ${response.statusCode}');
       }
@@ -124,7 +136,11 @@ class ApiService {
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
-        return data.map((json) => ProductModel.fromJson(json)).toList();
+        return data
+            .map((json) => ProductModel.fromJson(json))
+
+            .toList();
+        //return _mobileProductsFromJson(data);
       } else {
         throw Exception(
           'Failed to loadProdBySearchCriteria: ${response.statusCode}',
@@ -175,7 +191,11 @@ class ApiService {
 
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
-        return data.map((json) => ProductModel.fromJson(json)).toList();
+        return data
+            .map((json) => ProductModel.fromJson(json))
+
+            .toList();
+       // return _mobileProductsFromJson(data);
       } else {
         throw Exception(
           'Failed to getAllProductsBySubCatId: ${response.statusCode}',
@@ -239,12 +259,15 @@ class ApiService {
     }
   }
 
-  Future<CommodityRateModel?> getCommodityRate() async {
+  Future<CommodityRateModel?> getCommodityRate({
+    bool showLoading = true,
+  }) async {
     String url = AppConfig.GET_COMMODITY_RATE_DIO;
     try {
       final response = await _client.getWithRetry(
         url,
         receiveTimeout: const Duration(seconds: 60),
+        showLoading: showLoading,
       );
 
       if (response.statusCode == 200) {

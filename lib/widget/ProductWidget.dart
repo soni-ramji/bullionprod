@@ -211,34 +211,16 @@ class _ProductwidgetState extends State<Productwidget> {
                       children: [
 
                         const SizedBox(height: 1),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                product.prodname,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF4D3700),
-                                  height: 1.2,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              formattedPrice,
-                              maxLines: 1,
-                              overflow: TextOverflow.visible,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF5C4300),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          product.prodname,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF4D3700),
+                            height: 1.2,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -286,19 +268,22 @@ class _ProductwidgetState extends State<Productwidget> {
                               Expanded(
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    formattedPrice,
-                                    maxLines: 1,
-                                    //overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      formattedPrice,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 8),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: GestureDetector(
@@ -380,7 +365,6 @@ Widget _buildProductFallbackAvatar(String name) {
     ),
   );
 }
-
 
 
 

@@ -4,6 +4,8 @@ import 'package:bullionprod/model/ProductModel.dart';
 import 'package:bullionprod/screen/bottombar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:photo_view/photo_view_gallery.dart';
 
 class Proddescscreen extends StatefulWidget {
   const Proddescscreen({super.key, required this.productModel});
@@ -18,6 +20,8 @@ class _ProddescscreenState extends State<Proddescscreen> {
   final PageController _pageController = PageController();
   int _currentImageIndex = 0;
   Timer? _imageAutoScrollTimer;
+  bool _isImageZoomed = false;
+  bool _showZoomHint = true;
 
   ProductModel? get _product => widget.productModel;
 
@@ -30,7 +34,7 @@ class _ProddescscreenState extends State<Proddescscreen> {
   void _startImageAutoScroll() {
     _imageAutoScrollTimer?.cancel();
     final imageUrls = _imageUrls();
-    if (imageUrls.length < 2) return;
+    if (imageUrls.length < 2 || _isImageZoomed) return;
 
     if (_currentImageIndex >= imageUrls.length) {
       _currentImageIndex = 0;
@@ -54,6 +58,19 @@ class _ProddescscreenState extends State<Proddescscreen> {
       );
       setState(() => _currentImageIndex = nextIndex);
     });
+  }
+
+  void _handleImageScaleState(PhotoViewScaleState scaleState) {
+    _isImageZoomed = scaleState != PhotoViewScaleState.initial;
+    if (_isImageZoomed) {
+      _imageAutoScrollTimer?.cancel();
+    } else {
+      _startImageAutoScroll();
+    }
+    final shouldShowHint = !_isImageZoomed;
+    if (_showZoomHint != shouldShowHint && mounted) {
+      setState(() => _showZoomHint = shouldShowHint);
+    }
   }
 
   @override
@@ -85,9 +102,7 @@ class _ProddescscreenState extends State<Proddescscreen> {
         centerTitle: true,
       ),
       body: product == null
-          ? const Center(
-              child: Text('No product selected'),
-            )
+          ? const Center(child: Text('No product selected'))
           : SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -125,59 +140,159 @@ class _ProddescscreenState extends State<Proddescscreen> {
                                         ),
                                       ),
                                     )
-                                  : PageView.builder(
-                                      controller: _pageController,
-                                      itemCount: imageUrls.length,
-                                      onPageChanged: (index) {
-                                        if (!mounted) return;
-                                        if (index < imageUrls.length) {
-                                          setState(() => _currentImageIndex = index);
-                                        }
-                                      },
-                                      itemBuilder: (context, index) {
-                                        return ClipRRect(
-                                          borderRadius: const BorderRadius.vertical(
-                                            top: Radius.circular(22),
-                                          ),
-                                          child: CachedNetworkImage(
-                                            imageUrl: imageUrls[index],
-                                            fit: BoxFit.cover,
-                                            width: double.infinity,
-                                            height: double.infinity,
-                                            placeholder: (context, url) => Container(
+                                  : Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        PhotoViewGallery.builder(
+                                          pageController: _pageController,
+                                          itemCount: imageUrls.length,
+                                          onPageChanged: (index) {
+                                            if (!mounted) return;
+                                            if (index < imageUrls.length) {
+                                              setState(() {
+                                                _currentImageIndex = index;
+                                                _showZoomHint = true;
+                                              });
+                                            }
+                                          },
+                                          scaleStateChangedCallback:
+                                              _handleImageScaleState,
+                                          backgroundDecoration:
+                                              const BoxDecoration(
+                                                color: Color(0xFFE9D7A8),
+                                              ),
+                                          loadingBuilder: (context, event) {
+                                            final expectedBytes =
+                                                event?.expectedTotalBytes;
+                                            final progress =
+                                                expectedBytes == null
+                                                ? null
+                                                : event!.cumulativeBytesLoaded /
+                                                      expectedBytes;
+                                            return Container(
                                               color: const Color(0xFFF5E7B3),
-                                              child: const Center(
-                                                child: CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Color(0xFF5C4300),
-                                                ),
+                                              child: Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      value: progress,
+                                                      strokeWidth: 2,
+                                                      color: const Color(
+                                                        0xFF5C4300,
+                                                      ),
+                                                    ),
                                               ),
-                                            ),
-                                            errorWidget: (context, url, error) => Container(
-                                              color: const Color(0xFFE9D7A8),
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.broken_image_outlined,
-                                                  color: Color(0xFF5C4300),
-                                                  size: 42,
+                                            );
+                                          },
+                                          builder: (context, index) {
+                                            return PhotoViewGalleryPageOptions(
+                                              imageProvider:
+                                                  CachedNetworkImageProvider(
+                                                    imageUrls[index],
+                                                  ),
+                                              initialScale:
+                                                  PhotoViewComputedScale
+                                                      .covered,
+                                              minScale: PhotoViewComputedScale
+                                                  .covered,
+                                              maxScale:
+                                                  PhotoViewComputedScale
+                                                      .covered *
+                                                  4,
+                                              errorBuilder:
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => Container(
+                                                    color: const Color(
+                                                      0xFFE9D7A8,
+                                                    ),
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .broken_image_outlined,
+                                                        color: Color(
+                                                          0xFF5C4300,
+                                                        ),
+                                                        size: 42,
+                                                      ),
+                                                    ),
+                                                  ),
+                                            );
+                                          },
+                                        ),
+                                        if (_showZoomHint)
+                                          Positioned(
+                                            bottom: 14,
+                                            left: 0,
+                                            right: 0,
+                                            child: IgnorePointer(
+                                              child: Center(
+                                                child: DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withValues(
+                                                          alpha: 0.62,
+                                                        ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          24,
+                                                        ),
+                                                  ),
+                                                  child: const Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal: 14,
+                                                          vertical: 9,
+                                                        ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Icon(
+                                                          Icons.pinch,
+                                                          size: 18,
+                                                          color: Colors.white,
+                                                        ),
+                                                        SizedBox(width: 8),
+                                                        Text(
+                                                          'Pinch with two fingers to zoom',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        );
-                                      },
+                                      ],
                                     ),
                             ),
                             if (imageUrls.length > 1)
                               Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: List.generate(imageUrls.length, (index) {
-                                    final isActive = index == _currentImageIndex;
+                                  children: List.generate(imageUrls.length, (
+                                    index,
+                                  ) {
+                                    final isActive =
+                                        index == _currentImageIndex;
                                     return AnimatedContainer(
-                                      duration: const Duration(milliseconds: 250),
-                                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
                                       width: isActive ? 22 : 8,
                                       height: 8,
                                       decoration: BoxDecoration(
@@ -197,10 +312,11 @@ class _ProddescscreenState extends State<Proddescscreen> {
                     const SizedBox(height: 20),
                     Text(
                       product.prodname,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF2E1C0E),
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF2E1C0E),
+                          ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -245,7 +361,8 @@ class _ProddescscreenState extends State<Proddescscreen> {
                           const Divider(color: Colors.white24, height: 24),
                           _infoRow(
                             title: 'Amount',
-                            value: '₹ ${product.productprice.toStringAsFixed(2)}',
+                            value:
+                                '₹ ${product.productprice.toStringAsFixed(2)}',
                             icon: Icons.currency_rupee_rounded,
                           ),
                         ],
@@ -272,10 +389,16 @@ class _ProddescscreenState extends State<Proddescscreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          _detailText('Purity: ${product.karatpurity.toStringAsFixed(2)} K'),
-                         // _detailText('Stamp: ${product.stamp.isEmpty ? 'N/A' : product.stamp}'),
-                          _detailText('Hallmark: ${product.ishallmark ? 'Yes' : 'No'}'),
-                          _detailText('Weight: ${product.prodweight.toStringAsFixed(2)} grams'),
+                          _detailText(
+                            'Purity: ${product.karatpurity.toStringAsFixed(2)} K',
+                          ),
+                          // _detailText('Stamp: ${product.stamp.isEmpty ? 'N/A' : product.stamp}'),
+                          _detailText(
+                            'Hallmark: ${product.ishallmark ? 'Yes' : 'No'}',
+                          ),
+                          _detailText(
+                            'Weight: ${product.prodweight.toStringAsFixed(2)} grams',
+                          ),
                         ],
                       ),
                     ),

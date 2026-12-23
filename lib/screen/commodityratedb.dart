@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:bullionprod/environment.dart';
 import 'package:bullionprod/model/commoditymodel.dart';
+import 'package:bullionprod/service/NetworkActivityTracker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -33,15 +34,17 @@ class _comodityratedbState extends State<comodityratedb1> {
       //final SharedPreferences prefs = await SharedPreferences.getInstance();
       int commodityId = 1; //prefs.getInt('commodityId') ?? 0;
       String body = jsonEncode(commodityId);
-      final response = await http
-          .get(
-        Uri.parse(url),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        //body: body,
-      )
-          .timeout(const Duration(seconds: 30));
+      final response = await NetworkActivityTracker.track<http.Response>(
+        () => http
+            .get(
+              Uri.parse(url),
+              headers: <String, String>{
+                'Content-Type': 'application/json; charset=UTF-8',
+              },
+              //body: body,
+            )
+            .timeout(const Duration(seconds: 30)),
+      );
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
         log("response body: ${response.body}");
