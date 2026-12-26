@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bullionprod/screen/JewelleryTryOnScreen.dart';
 import 'package:bullionprod/screen/RateCalculator.dart';
 import 'package:bullionprod/screen/SplashScreen.dart';
 import 'package:bullionprod/screen/contactus.dart';
@@ -36,7 +37,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: const HomeScreen1(),
+       home: const HomeScreen1(),
+
       builder: (context, child) {
         return Stack(
           fit: StackFit.expand,
